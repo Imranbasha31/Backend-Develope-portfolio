@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script>
-(function(){try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();
+(function(){try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}try{if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('js-splash');}}catch(e){}})();
 </script>
 <style>
 :root{
@@ -71,6 +71,41 @@ p{margin:0}
 .arrow-btn:hover{background:var(--ink);border-color:var(--ink);color:var(--bg);transform:rotate(45deg)}
 .skip{position:absolute;left:-9999px;top:0;background:var(--ink);color:var(--bg);padding:10px 18px;z-index:300;border-radius:0 0 10px 0}
 .skip:focus{left:0}
+
+/* Splash / loading overlay */
+#splash{position:fixed;inset:0;z-index:500;display:grid;place-items:center;padding:24px 24px calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background-color:#f7f7f5;background-image:radial-gradient(var(--dot) 1px,transparent 1.2px);background-size:26px 26px;color:var(--ink);will-change:opacity,transform;animation:splash-failsafe .4s ease 1.7s forwards}
+[data-theme="dark"] #splash{background-color:#0e0e0e}
+#splash.splash-exit{opacity:0;transform:translateY(-22px);pointer-events:none;transition:opacity .38s ease,transform .38s cubic-bezier(.2,.7,.2,1)}
+@keyframes splash-failsafe{to{opacity:0;visibility:hidden;pointer-events:none}}
+.splash-inner{display:flex;flex-direction:column;align-items:center;text-align:center;max-width:100%}
+.splash-mark{position:relative;width:76px;height:76px;border-radius:20px;background:var(--ink);color:var(--bg);display:grid;place-items:center;opacity:0;animation:splash-mark-in .55s cubic-bezier(.2,.7,.2,1) forwards}
+.splash-mark::after{content:"";position:absolute;inset:0;border:1px solid var(--ink);border-radius:20px;opacity:0;animation:splash-pulse .9s cubic-bezier(.2,.7,.2,1) .38s forwards}
+.splash-mark svg{width:76px;height:76px;display:block}
+.splash-ring{fill:none;stroke:currentColor;stroke-width:4.6;stroke-linecap:round;stroke-dasharray:72.3;stroke-dashoffset:72.3;transform:rotate(-90deg);transform-origin:center;animation:splash-ring-draw .6s cubic-bezier(.65,0,.25,1) .1s forwards}
+.splash-dot{fill:currentColor;transform:scale(0);transform-origin:center;transform-box:fill-box;animation:splash-dot-in .38s cubic-bezier(.2,.9,.3,1.4) .42s forwards}
+@keyframes splash-mark-in{from{opacity:0;transform:translateY(8px) scale(.88)}to{opacity:1;transform:none}}
+@keyframes splash-pulse{0%{opacity:.35;transform:scale(1)}100%{opacity:0;transform:scale(1.45)}}
+@keyframes splash-ring-draw{to{stroke-dashoffset:0}}
+@keyframes splash-dot-in{to{transform:scale(1)}}
+.splash-name{margin:30px 0 0;font-size:clamp(1.8rem,5vw,2.3rem);font-weight:400;letter-spacing:-.025em;line-height:1.1;color:var(--ink)}
+.splash-name span{display:inline-block;opacity:0;transform:translateY(10px);animation:splash-rise .42s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(120ms + var(--i)*28ms)}
+.splash-name .splash-space{width:.32em}
+.splash-role{margin:12px 0 0;max-width:38ch;font-family:"IBM Plex Mono",monospace;font-size:clamp(.68rem,2.7vw,.78rem);letter-spacing:.15em;line-height:1.9;text-transform:uppercase;color:var(--muted)}
+.splash-role span{display:inline-block;opacity:0;transform:translateY(7px);animation:splash-rise .4s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(300ms + var(--i)*36ms)}
+.splash-br{display:none}
+@media (max-width:600px){.splash-br{display:block}.splash-role{max-width:none}.splash-role .splash-sep{display:none}}
+@keyframes splash-rise{to{opacity:1;transform:none}}
+.splash-progress{width:144px;height:2px;margin-top:32px;border-radius:99px;background:var(--line);overflow:hidden}
+.splash-progress i{display:block;height:100%;background:var(--ink);border-radius:99px;transform:scaleX(0);transform-origin:left;animation:splash-progress-fill .7s cubic-bezier(.65,0,.25,1) .06s forwards}
+@keyframes splash-progress-fill{to{transform:scaleX(1)}}
+#splash.splash-exit .splash-progress i{animation:none;transform:scaleX(1)}
+/* Hold the hero entrance until the splash lifts (CSS-only, so it still reveals if scripts stall) */
+.js-splash .hero h1 .line>span{animation-delay:.62s;animation-duration:.7s}
+.js-splash .hero h1 .line:nth-child(2)>span{animation-delay:.74s}
+.js-splash .fade-in{animation-delay:.62s;animation-duration:.55s}
+.js-splash .fade-in.d1{animation-delay:.76s}
+.js-splash .fade-in.d2{animation-delay:.86s}
+.js-splash .fade-in.d3{animation-delay:.96s}
 
 /* Cursor dot (desktop, fine pointer only) */
 #cursor{position:fixed;top:0;left:0;width:10px;height:10px;border-radius:50%;background:#fff;mix-blend-mode:difference;pointer-events:none;z-index:400;opacity:0;transform:translate(-50%,-50%);transition:width .2s,height .2s,opacity .3s}
@@ -333,6 +368,7 @@ footer a:hover{text-decoration:underline;text-underline-offset:4px}
 .reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
 .reveal.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){
+  #splash{display:none!important}
   html{scroll-behavior:auto}
   .reveal,.fade-in{opacity:1;transform:none}
   .hero h1 .line>span{transform:none}
@@ -405,8 +441,45 @@ footer a:hover{text-decoration:underline;text-underline-offset:4px}
   .card{padding:24px 20px}
 }
 </style>
+<noscript><style>#splash{display:none!important}</style></noscript>
 </head>
 <body>
+<div id="splash" aria-hidden="true">
+  <div class="splash-inner">
+    <div class="splash-mark">
+      <svg viewBox="0 0 64 64" focusable="false"><circle class="splash-ring" cx="32" cy="32" r="11.5"/><circle class="splash-dot" cx="32" cy="32" r="3.5"/></svg>
+    </div>
+    <p class="splash-name"><span style="--i:0">I</span><span style="--i:1">m</span><span style="--i:2">r</span><span style="--i:3">a</span><span style="--i:4">n</span><span class="splash-space" style="--i:5"></span><span style="--i:6">B</span><span style="--i:7">a</span><span style="--i:8">s</span><span style="--i:9">h</span><span style="--i:10">a</span></p>
+    <p class="splash-role"><span style="--i:0">Java</span> <span style="--i:1">Backend</span> <span style="--i:2">Developer</span> <span class="splash-sep" style="--i:3">·</span><br class="splash-br"> <span style="--i:4">Spring</span> <span style="--i:5">Boot</span> <span style="--i:6">·</span> <span style="--i:7">REST</span> <span style="--i:8">APIs</span> <span style="--i:9">·</span> <span style="--i:10">QA</span></p>
+    <div class="splash-progress"><i></i></div>
+  </div>
+</div>
+<script>
+(function(){
+  var splash = document.getElementById('splash');
+  if (!splash) return;
+  var reduced = false;
+  try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e) {}
+  if (reduced) { splash.remove(); return; }
+  var start = (window.performance && performance.now) ? performance.now() : Date.now();
+  var MIN_SHOW = 840, FAILSAFE = 1020, done = false;
+  function exit(){
+    if (done) return;
+    done = true;
+    splash.classList.add('splash-exit');
+    document.documentElement.classList.add('splash-done');
+    setTimeout(function(){ if (splash.parentNode) splash.remove(); }, 420);
+  }
+  function exitAfterMin(){
+    var elapsed = ((window.performance && performance.now) ? performance.now() : Date.now()) - start;
+    setTimeout(exit, Math.max(0, MIN_SHOW - elapsed));
+  }
+  if (document.readyState === 'complete') { exitAfterMin(); }
+  else { window.addEventListener('load', exitAfterMin, {once:true}); }
+  setTimeout(exit, FAILSAFE);
+  window.addEventListener('pageshow', function(e){ if (e.persisted && splash.parentNode) splash.remove(); });
+})();
+</script>
 <div id="cursor" aria-hidden="true"></div>
 
 <header id="topbar">
