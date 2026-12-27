@@ -141,10 +141,13 @@ header.scrolled{border-bottom:1px solid var(--line)}
 .stat+.stat{border-left:1px solid var(--line);padding-left:clamp(18px,3vw,36px)}
 .stat b{display:block;white-space:nowrap;font-size:clamp(1.9rem,3.2vw,2.7rem);font-weight:300;letter-spacing:-.03em;line-height:1}
 .stat>span{color:var(--muted);font-size:.92rem;display:block;margin-top:8px}
-.skill-line{margin-top:22px;color:var(--faint);font-size:.95rem;line-height:1.9;display:flex;flex-wrap:wrap;column-gap:10px;row-gap:2px;max-width:100%}
-.skill-line span{white-space:nowrap;display:inline-flex;align-items:center;gap:10px}
-.skill-line span:not(:last-child)::after{content:"·";color:var(--line)}
-.skill-line i{display:none}
+.skill-marquee{margin-top:22px;width:100%;max-width:100%;min-width:0;overflow:hidden;color:var(--faint);font-size:.95rem;line-height:1.9;-webkit-mask-image:linear-gradient(to right,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(to right,transparent,#000 7%,#000 93%,transparent)}
+.skill-track{display:flex;width:max-content;max-width:none;animation:skill-scroll 30s linear infinite;will-change:transform}
+.skill-marquee:hover .skill-track,.skill-marquee:focus-within .skill-track,.skill-marquee:active .skill-track{animation-play-state:paused}
+.skill-set{display:flex;flex-wrap:nowrap;align-items:center;column-gap:10px;padding-right:10px}
+.skill-set span{white-space:nowrap;display:inline-flex;align-items:center;gap:10px}
+.skill-set span::after{content:"·";color:var(--line)}
+@keyframes skill-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .achieve{display:grid;grid-template-columns:repeat(5,1fr);margin-top:clamp(40px,5vw,60px);border:1px solid var(--line);border-radius:20px;background:var(--card);overflow:hidden}
 .achieve div{padding:24px 20px}
 .achieve div+div{border-left:1px solid var(--line)}
@@ -335,6 +338,11 @@ footer a:hover{text-decoration:underline;text-underline-offset:4px}
   .hero h1 .line>span{transform:none}
   #cursor{display:none}
   *{transition:none!important;animation:none!important}
+  .skill-marquee{-webkit-mask-image:none;mask-image:none;overflow:visible}
+  .skill-track{width:auto;max-width:100%;flex-wrap:wrap}
+  .skill-set{flex-wrap:wrap;row-gap:2px;padding-right:0}
+  .skill-set:not(:first-child){display:none}
+  .skill-set span:last-child::after{content:none}
 }
 @media (max-width:1020px){
   .about-grid{grid-template-columns:1fr 1fr}
@@ -385,7 +393,7 @@ footer a:hover{text-decoration:underline;text-underline-offset:4px}
   .flow{flex-direction:column}
   .flow .arr{transform:rotate(90deg);padding:4px 0}
   .hero-cta .btn{flex:1 1 auto}
-  .skill-line{font-size:.9rem}
+  .skill-marquee{font-size:.9rem}
   .closing{padding-left:20px;padding-right:20px}
   .closing h2{font-size:clamp(2.3rem,11.5vw,2.7rem)}
   .contact-list a,.contact-list div{gap:12px}
@@ -466,9 +474,14 @@ footer a:hover{text-decoration:underline;text-underline-offset:4px}
       <div class="stat"><b><span data-count="8">8</span></b><span>Critical bugs resolved</span></div>
       <div class="stat"><b><span data-count="100">100</span>%</b><span>Data accuracy</span></div>
     </div>
-    <p class="skill-line reveal" aria-label="Core skills">
-      <span>Java</span><i>·</i><span>Spring Boot</span><i>·</i><span>Hibernate</span><i>·</i><span>REST APIs</span><i>·</i><span>MySQL</span><i>·</i><span>MongoDB</span><i>·</i><span>Microservices</span><i>·</i><span>Docker</span><i>·</i><span>Kubernetes</span><i>·</i><span>API Testing</span><i>·</i><span>Git &amp; GitHub</span>
-    </p>
+    <div class="skill-marquee reveal" role="img" aria-label="Core skills: Java, Spring Boot, Hibernate, REST APIs, MySQL, MongoDB, Microservices, Docker, Kubernetes, API Testing, Git and GitHub">
+      <div class="skill-track" aria-hidden="true">
+        <div class="skill-set"><span>Java</span><span>Spring Boot</span><span>Hibernate</span><span>REST APIs</span><span>MySQL</span><span>MongoDB</span><span>Microservices</span><span>Docker</span><span>Kubernetes</span><span>API Testing</span><span>Git &amp; GitHub</span></div>
+        <div class="skill-set"><span>Java</span><span>Spring Boot</span><span>Hibernate</span><span>REST APIs</span><span>MySQL</span><span>MongoDB</span><span>Microservices</span><span>Docker</span><span>Kubernetes</span><span>API Testing</span><span>Git &amp; GitHub</span></div>
+        <div class="skill-set"><span>Java</span><span>Spring Boot</span><span>Hibernate</span><span>REST APIs</span><span>MySQL</span><span>MongoDB</span><span>Microservices</span><span>Docker</span><span>Kubernetes</span><span>API Testing</span><span>Git &amp; GitHub</span></div>
+        <div class="skill-set"><span>Java</span><span>Spring Boot</span><span>Hibernate</span><span>REST APIs</span><span>MySQL</span><span>MongoDB</span><span>Microservices</span><span>Docker</span><span>Kubernetes</span><span>API Testing</span><span>Git &amp; GitHub</span></div>
+      </div>
+    </div>
 
     <div class="achieve reveal" aria-label="Achievements">
       <div><b>300+</b><span>Symposium participants organised</span></div>
